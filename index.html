@@ -106,13 +106,27 @@
     .bokeh.front { z-index: 4; }
     .bokeh span {
       position: absolute; border-radius: 50%;
-      background: radial-gradient(circle at 32% 32%, rgba(255,255,255,.85), rgba(236,186,196,.5) 42%, rgba(243,228,220,0) 70%);
+      background: radial-gradient(circle at 32% 32%, rgba(255,255,255,.7), rgba(236,186,196,.38) 42%, rgba(243,228,220,0) 70%);
       animation: bokehFloat 9s ease-in-out infinite;
     }
     @keyframes bokehFloat {
       0%,100% { translate: 0 0; }
       50% { translate: 8px -14px; }
     }
+    .stage-roses { position: absolute; inset: 0; pointer-events: none; }
+    .stage-roses.back { z-index: 1; }
+    .stage-roses.front { z-index: 6; }
+    .sr {
+      position: absolute; width: 260px; height: 260px;
+      background: url("photos/roses.jpg") center / cover no-repeat;
+      mix-blend-mode: multiply;
+      -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 22%, transparent 72%);
+      mask-image: radial-gradient(circle at 50% 50%, #000 22%, transparent 72%);
+      animation: sway 7s ease-in-out infinite, bloom 9s ease-in-out infinite;
+      will-change: transform;
+    }
+    .stage.opening .stage-roses.front { opacity: .25; transition: opacity .8s ease; }
+    .book-wrap.opening .tap-hint { opacity: 0; transition: opacity .35s ease; }
     .loader { text-align: center; position: relative; z-index: 2; }
     .ring {
       width: 54px; height: 54px; margin: 0 auto 18px;
@@ -140,12 +154,31 @@
       cursor: pointer;
       filter: drop-shadow(16px 26px 28px rgba(80,20,30,.38));
     }
-    .book.opening { transform: rotateX(0) rotateY(0) scale(1.62); }
+    .book.opening { transform: rotateX(0) rotateY(0) scale(4.4); }
     .pages {
       position: absolute; inset: 0 0 0 7px;
-      background: var(--ivory);
+      background:
+        url("photos/photo1-bg.jpg") center / cover no-repeat,
+        var(--ivory);
       border-radius: 3px 11px 11px 3px;
+      overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
     }
+    .page-preview {
+      text-align: center; color: var(--wine); padding: 16px 10px 12px;
+      width: 100%; height: 100%;
+      background: linear-gradient(180deg, rgba(250,246,241,.62), rgba(250,246,241,.88));
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .page-preview img {
+      width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--gold);
+      object-fit: cover; margin-bottom: 8px;
+    }
+    .page-preview .tiny { font-size: 5px; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); margin-bottom: 6px; }
+    .page-preview b {
+      font-family: "Playfair Display", serif; font-size: 18px; font-weight: 500; line-height: 1.05;
+    }
+    .page-preview em { font-family: "Playfair Display", serif; font-style: italic; color: var(--gold); font-size: 12px; margin: 3px 0; }
     .cover {
       position: absolute; inset: 0;
       background:
@@ -191,7 +224,7 @@
       margin-top: 10px; color: rgba(232,213,168,.78);
       letter-spacing: .32em; font-size: 8px; text-transform: uppercase;
     }
-    .tap-hint { text-align: center; position: relative; z-index: 2; }
+    .tap-hint { text-align: center; position: relative; z-index: 2; transition: opacity .35s ease; }
     .tap-dot {
       width: 44px; height: 44px; margin: 0 auto 12px;
       border: 1.5px solid var(--wine); border-radius: 50%;
@@ -409,6 +442,7 @@
       background: #fff; box-shadow: 0 18px 40px rgba(80,30,40,.16);
       transition: transform .45s cubic-bezier(.22,.61,.36,1), opacity .45s ease;
     }
+    /* Neighbours look softer via overlay — no animated blur on large areas. */
     .fcard { height: 390px; top: 12px; display: flex; flex-direction: column; }
     .fcard .scene {
       height: 46%; background-size: cover; background-position: center; position: relative;
@@ -584,7 +618,7 @@
       }
     }
     @media (prefers-reduced-motion: reduce) {
-      * { animation-duration: inherit !important; }
+      /* Spec: keep animations on even if the phone reports reduced motion. */
     }
   </style>
 </head>
@@ -599,6 +633,11 @@
   </div>
 
   <div class="stage" id="stage">
+    <div class="stage-roses back" id="rosesBack" aria-hidden="true">
+      <i class="sr" data-d="-16" style="left:-10%;top:4%;width:280px;height:280px"></i>
+      <i class="sr" data-d="-10" style="right:-12%;top:0;width:300px;height:300px;transform:scaleX(-1)"></i>
+      <i class="sr" data-d="-14" style="left:28%;bottom:-18%;width:220px;height:220px"></i>
+    </div>
     <div class="bokeh back" aria-hidden="true">
       <span style="left:6%;top:10%;width:90px;height:90px"></span>
       <span style="left:72%;top:8%;width:120px;height:120px;animation-delay:-2s"></span>
@@ -612,7 +651,15 @@
     </div>
     <div class="book-wrap" id="bookWrap">
       <div class="book" id="book" role="button" aria-label="Tap the book to open">
-        <div class="pages"></div>
+        <div class="pages">
+          <div class="page-preview">
+            <img src="photos/ganesh.jpg" alt="" />
+            <div class="tiny">Together with their families</div>
+            <b>Aarav</b>
+            <em>&amp;</em>
+            <b>Ananya</b>
+          </div>
+        </div>
         <div class="cover">
           <div class="cover-inner">
             <svg class="ornament tl" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M4 4c8 2 10 8 10 12"/><path d="M4 4c2 8 8 10 12 10"/><circle cx="8" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg>
@@ -635,6 +682,11 @@
       <span style="right:6%;top:62%;width:86px;height:86px;animation-delay:-5s"></span>
       <span style="left:18%;top:18%;width:46px;height:46px"></span>
       <span style="right:16%;top:14%;width:58px;height:58px;animation-delay:-1.5s"></span>
+    </div>
+    <div class="stage-roses front" id="rosesFront" aria-hidden="true">
+      <i class="sr" data-d="20" style="left:-18%;bottom:-8%;width:250px;height:250px;transform:scaleY(-1)"></i>
+      <i class="sr" data-d="24" style="right:-16%;bottom:-10%;width:260px;height:260px;transform:scale(-1)"></i>
+      <i class="sr" data-d="14" style="left:38%;top:-16%;width:160px;height:160px;opacity:.85"></i>
     </div>
   </div>
 
@@ -1003,21 +1055,35 @@
 
     function openBook() {
       const book = document.getElementById("book");
+      const stage = document.getElementById("stage");
+      document.getElementById("bookWrap").classList.add("opening");
+      stage.classList.add("opening");
       book.classList.add("opening");
       fadeMusicIn();
       spawnPetals(20);
       setTimeout(() => {
         document.body.classList.add("is-open");
-        document.getElementById("stage").classList.add("gone");
+        stage.classList.add("gone");
         typeName(document.getElementById("groomName"), "Aarav");
         typeName(document.getElementById("brideName"), "Ananya");
         document.querySelectorAll(".reveal").forEach(el => io.observe(el));
         pauseOffscreen();
         window.scrollTo(0, 0);
-      }, 1200);
+      }, 1250);
     }
 
     document.getElementById("book").addEventListener("click", openBook);
+
+    const stageEl = document.getElementById("stage");
+    stageEl.addEventListener("pointermove", (e) => {
+      if (stageEl.classList.contains("opening") || stageEl.classList.contains("gone")) return;
+      const x = e.clientX / window.innerWidth - 0.5;
+      const y = e.clientY / window.innerHeight - 0.5;
+      document.querySelectorAll(".sr").forEach((el) => {
+        const d = parseFloat(el.dataset.d) || 0;
+        el.style.translate = `${x * d}px ${y * d}px`;
+      });
+    });
 
     function preload() {
       const urls = ["photos/roses.jpg","photos/marigolds.jpg","photos/photo1-bg.jpg", ...PHOTOS.map(p => p.src), ...FUNCTIONS.map(f => f.scene)];
