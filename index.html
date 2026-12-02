@@ -22,66 +22,98 @@
       --gold-light: #e8d5a8;
       --ivory: #faf6f1;
       --blush: #f3e4dc;
-      --blush-deep: #ead3c8;
       --ink: #3a2a2c;
       --muted: #7a6668;
-      --paper: #fffaf4;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { height: 100%; }
     html { scroll-behavior: smooth; }
     body {
       font-family: Montserrat, system-ui, sans-serif;
-      background: #e9d5cc;
+      background: var(--blush);
       color: var(--ink);
       overflow: hidden;
       -webkit-font-smoothing: antialiased;
     }
-    body.is-open { overflow: auto; }
+    body.is-open { overflow: auto; overscroll-behavior-y: contain; }
     img { max-width: 100%; display: block; }
     button { font-family: inherit; cursor: pointer; }
     .serif { font-family: "Playfair Display", Georgia, serif; }
+    .off, .off * { animation-play-state: paused !important; }
 
-    /* Fixed floral frame */
-    .frame { pointer-events: none; position: fixed; inset: 0; z-index: 55; overflow: hidden; }
+    .g-icon { width: 100%; height: 100%; color: var(--gold); display: block; }
+
+    /* Corner roses + hanging marigolds */
+    .frame { pointer-events: none; position: fixed; inset: 0; z-index: 45; overflow: hidden; }
     .rose {
-      position: absolute;
-      width: 240px;
-      height: 240px;
+      position: absolute; width: 220px; height: 220px;
+      will-change: transform;
+    }
+    .rose i {
+      display: block; width: 100%; height: 100%;
       background: url("photos/roses.jpg") center / cover no-repeat;
       mix-blend-mode: multiply;
-      opacity: .92;
-      will-change: transform;
-      -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 22%, transparent 68%);
-      mask-image: radial-gradient(circle at 50% 50%, #000 22%, transparent 68%);
+      -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 20%, transparent 70%);
+      mask-image: radial-gradient(circle at 50% 50%, #000 20%, transparent 70%);
+      animation: sway 7s ease-in-out infinite, bloom 9s ease-in-out infinite;
+      transform-origin: center;
     }
-    .rose.tl { top: -118px; left: -118px; }
-    .rose.tr { top: -122px; right: -120px; transform: scaleX(-1); }
-    .rose.bl { bottom: -124px; left: -118px; transform: scaleY(-1); }
-    .rose.br { bottom: -128px; right: -118px; transform: scale(-1); }
+    .rose.tl { top: -108px; left: -108px; }
+    .rose.tr { top: -112px; right: -112px; }
+    .rose.tr i { transform: scaleX(-1); }
+    .rose.bl { bottom: -116px; left: -110px; }
+    .rose.bl i { transform: scaleY(-1); }
+    .rose.br { bottom: -118px; right: -110px; }
+    .rose.br i { transform: scale(-1); }
+    @keyframes sway {
+      0%,100% { translate: 0 0; }
+      50% { translate: 4px -6px; }
+    }
+    @keyframes bloom {
+      0%,100% { scale: 1; }
+      50% { scale: 1.07; }
+    }
     .marigolds {
-      position: absolute; top: -28px; left: 18%; right: 18%;
-      height: 72px;
-      background: url("photos/marigolds.jpg") center 12% / 130% auto no-repeat;
-      mix-blend-mode: multiply;
-      opacity: .72;
+      position: absolute; top: -22px; left: 16%; right: 16%; height: 78px;
       transform-origin: top center;
-      -webkit-mask-image: linear-gradient(to bottom, #000 20%, transparent 92%);
-      mask-image: linear-gradient(to bottom, #000 20%, transparent 92%);
+    }
+    .marigolds i {
+      display: block; width: 100%; height: 100%;
+      background: url("photos/marigolds.jpg") center 10% / 135% auto no-repeat;
+      mix-blend-mode: multiply; opacity: .78;
+      -webkit-mask-image: linear-gradient(to bottom, #000 18%, transparent 90%);
+      mask-image: linear-gradient(to bottom, #000 18%, transparent 90%);
+      animation: hang 5.5s ease-in-out infinite;
+      transform-origin: top center;
+    }
+    @keyframes hang {
+      0%,100% { rotate: -2deg; }
+      50% { rotate: 2.4deg; }
     }
     .petal-layer { position: absolute; inset: 0; overflow: hidden; }
 
-    /* Loader + book stage */
+    /* Opening stage */
     .stage {
       position: fixed; inset: 0; z-index: 50;
       display: flex; align-items: center; justify-content: center;
-      background:
-        radial-gradient(1200px 700px at 50% 40%, #f7e9e2 0%, #edd5cc 55%, #e2c4bb 100%);
-      transition: opacity .8s ease, visibility .8s ease;
+      background: radial-gradient(1200px 720px at 50% 42%, #f8ebe4 0%, #f0d7ce 52%, #e4c4bb 100%);
+      transition: opacity .85s ease, visibility .85s ease;
+      overflow: hidden;
     }
     .stage.gone { opacity: 0; visibility: hidden; pointer-events: none; }
-    .stage.opening { pointer-events: none; }
-    .loader { text-align: center; }
+    .bokeh { position: absolute; inset: 0; pointer-events: none; }
+    .bokeh.back { z-index: 0; }
+    .bokeh.front { z-index: 4; }
+    .bokeh span {
+      position: absolute; border-radius: 50%;
+      background: radial-gradient(circle at 32% 32%, rgba(255,255,255,.85), rgba(236,186,196,.5) 42%, rgba(243,228,220,0) 70%);
+      animation: bokehFloat 9s ease-in-out infinite;
+    }
+    @keyframes bokehFloat {
+      0%,100% { translate: 0 0; }
+      50% { translate: 8px -14px; }
+    }
+    .loader { text-align: center; position: relative; z-index: 2; }
     .ring {
       width: 54px; height: 54px; margin: 0 auto 18px;
       border: 2px solid rgba(110,31,47,.15);
@@ -96,79 +128,79 @@
     }
 
     .book-wrap {
-      display: none; flex-direction: column; align-items: center; gap: 36px;
-      perspective: 1400px;
+      display: none; flex-direction: column; align-items: center; gap: 34px;
+      perspective: 1500px; position: relative; z-index: 2;
     }
     .book-wrap.ready { display: flex; }
     .book {
-      width: 214px; height: 304px; position: relative;
+      width: 216px; height: 308px; position: relative;
       transform-style: preserve-3d;
-      transform: rotateX(8deg) rotateY(-16deg);
-      transition: transform 1.15s cubic-bezier(.22,.61,.36,1);
+      transform: rotateX(8deg) rotateY(-18deg);
+      transition: transform 1.25s cubic-bezier(.19,1,.22,1);
       cursor: pointer;
-      filter: drop-shadow(18px 28px 28px rgba(80,20,30,.35));
+      filter: drop-shadow(16px 26px 28px rgba(80,20,30,.38));
     }
-    .book.opening { transform: rotateX(0deg) rotateY(0deg) scale(1.55); }
+    .book.opening { transform: rotateX(0) rotateY(0) scale(1.62); }
     .pages {
-      position: absolute; inset: 0 0 0 8px;
+      position: absolute; inset: 0 0 0 7px;
       background: var(--ivory);
-      border-radius: 3px 10px 10px 3px;
+      border-radius: 3px 11px 11px 3px;
     }
     .cover {
       position: absolute; inset: 0;
-      background: linear-gradient(160deg, #8a2a3c 0%, #6e1f2f 42%, #4e1520 100%);
+      background:
+        linear-gradient(145deg, rgba(255,255,255,.08), transparent 32%),
+        linear-gradient(160deg, #8c2c3e 0%, #6e1f2f 46%, #4a141f 100%);
       border-radius: 4px 11px 11px 4px;
       transform-origin: left center;
       transform-style: preserve-3d;
-      transition: transform 1.2s cubic-bezier(.19,1,.22,1);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: 22px 16px;
-      border: 1px solid rgba(232,213,168,.45);
+      transition: transform 1.25s cubic-bezier(.19,1,.22,1);
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px 15px;
+      border: 1px solid rgba(232,213,168,.5);
+    }
+    .cover:after {
+      content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+      opacity: .14;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='80' height='80' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
     }
     .book.opening .cover { transform: rotateY(-158deg); }
     .cover-inner {
       width: 100%; height: 100%;
-      border: 1px solid rgba(201,165,106,.55);
+      border: 1px solid rgba(201,165,106,.6);
       border-radius: 2px;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       position: relative;
     }
-    .ornament {
-      position: absolute; width: 28px; height: 28px; color: var(--gold);
-    }
+    .ornament { position: absolute; width: 28px; height: 28px; color: var(--gold); }
     .ornament.tl { top: 8px; left: 8px; }
     .ornament.tr { top: 8px; right: 8px; transform: scaleX(-1); }
     .ornament.bl { bottom: 8px; left: 8px; transform: scaleY(-1); }
     .ornament.br { bottom: 8px; right: 8px; transform: scale(-1); }
     .cover-ganesh {
-      width: 86px; height: 86px; border-radius: 50%;
-      border: 1px solid var(--gold);
-      overflow: hidden; margin-bottom: 22px;
-      box-shadow: 0 0 0 6px rgba(201,165,106,.08);
+      width: 88px; height: 88px; margin-bottom: 20px; color: var(--gold-light);
+      border-radius: 50%; overflow: hidden; border: 1px solid rgba(232,213,168,.55);
     }
-    .cover-ganesh img { width: 100%; height: 100%; object-fit: cover; }
+    .cover-ganesh img, .medallion img { width: 100%; height: 100%; object-fit: cover; }
     .cover h1 {
       font-family: "Playfair Display", serif;
-      color: var(--gold-light);
-      font-weight: 500; letter-spacing: .22em;
+      color: var(--gold-light); font-weight: 500; letter-spacing: .22em;
       font-size: 15px; text-align: center;
     }
     .cover .sub {
-      margin-top: 10px; color: rgba(232,213,168,.75);
+      margin-top: 10px; color: rgba(232,213,168,.78);
       letter-spacing: .32em; font-size: 8px; text-transform: uppercase;
     }
-    .tap-hint { text-align: center; }
+    .tap-hint { text-align: center; position: relative; z-index: 2; }
     .tap-dot {
       width: 44px; height: 44px; margin: 0 auto 12px;
       border: 1.5px solid var(--wine); border-radius: 50%;
       display: grid; place-items: center;
       animation: pulse 1.8s ease infinite;
     }
-    .tap-dot span {
-      width: 12px; height: 12px; background: var(--wine); border-radius: 50%;
-    }
+    .tap-dot span { width: 12px; height: 12px; background: var(--wine); border-radius: 50%; }
     @keyframes pulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(110,31,47,.25); }
+      0%,100% { box-shadow: 0 0 0 0 rgba(110,31,47,.25); }
       50% { box-shadow: 0 0 0 10px rgba(110,31,47,0); }
     }
     .tap-hint p {
@@ -176,7 +208,6 @@
       color: var(--wine); font-weight: 500;
     }
 
-    /* Invite */
     .invite { display: none; }
     body.is-open .invite { display: block; }
     .shell {
@@ -186,11 +217,13 @@
       overflow: hidden;
     }
 
+    /* First page: exactly one screen, never cut */
     .hero {
-      min-height: 100dvh; min-height: 100svh;
+      height: 100svh; min-height: 100svh; max-height: 100svh;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      text-align: center; padding: 92px 28px 80px;
-      position: relative;
+      text-align: center;
+      padding: calc(18px + env(safe-area-inset-top)) 24px calc(18px + env(safe-area-inset-bottom));
+      position: relative; overflow: hidden;
     }
     .hero-bg {
       position: absolute; inset: 0;
@@ -199,36 +232,34 @@
       animation: ken 22s ease-in-out infinite alternate;
     }
     @keyframes ken {
-      from { transform: scale(1.12) translate(0,0); }
-      to { transform: scale(1.2) translate(-1.5%, -1%); }
+      from { transform: scale(1.12); }
+      to { transform: scale(1.2); }
     }
     .hero-wash {
       position: absolute; inset: 0;
-      background:
-        linear-gradient(180deg, rgba(250,246,241,.55) 0%, rgba(250,246,241,.72) 40%, rgba(250,246,241,.88) 100%);
+      background: linear-gradient(180deg, rgba(250,246,241,.58) 0%, rgba(250,246,241,.74) 42%, rgba(250,246,241,.9) 100%);
     }
     .arch {
-      position: relative; z-index: 1; width: 100%;
-      padding: 28px 12px 18px;
-      border: 1.5px solid rgba(201,165,106,.65);
+      position: relative; z-index: 1; width: 100%; height: 100%;
+      padding: 18px 10px 8px;
+      border: 1.4px solid rgba(201,165,106,.65);
       border-bottom: none;
-      border-radius: 180px 180px 0 0;
-      min-height: 78vh;
-      display: flex; flex-direction: column; align-items: center;
+      border-radius: 200px 200px 0 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
     }
     .medallion {
-      width: 68px; height: 68px; border-radius: 50%;
-      border: 1px solid var(--gold); overflow: hidden; margin-bottom: 22px;
-      background: #fff;
+      width: clamp(48px, 12vw, 64px); height: clamp(48px, 12vw, 64px);
+      border-radius: 50%; border: 1px solid var(--gold);
+      margin-bottom: 14px; overflow: hidden;
+      background: rgba(255,255,255,.35);
     }
-    .medallion img { width: 100%; height: 100%; object-fit: cover; }
     .kicker {
       font-size: 10px; letter-spacing: .32em; text-transform: uppercase;
-      color: var(--gold); font-weight: 500; margin-bottom: 22px;
+      color: var(--gold); font-weight: 500; margin-bottom: 14px;
     }
     .name {
       font-family: "Playfair Display", serif;
-      font-size: 48px; line-height: 1; color: var(--wine); font-weight: 500;
+      font-size: clamp(34px, 11vw, 48px); line-height: 1; color: var(--wine); font-weight: 500;
     }
     .name span {
       display: inline-block; opacity: 0;
@@ -238,20 +269,18 @@
     @keyframes letterIn {
       to { opacity: 1; filter: blur(0); transform: none; }
     }
-    .parents {
-      margin-top: 10px; font-size: 12px; color: var(--muted); font-weight: 400; line-height: 1.45;
-    }
+    .parents { margin-top: 8px; font-size: 12px; color: var(--muted); line-height: 1.4; }
     .parents b { font-weight: 500; color: #5c4a4c; letter-spacing: .08em; font-size: 10px; }
     .amp {
       font-family: "Playfair Display", serif; font-style: italic;
-      font-size: 34px; color: var(--gold); margin: 18px 0 14px;
+      font-size: clamp(26px, 8vw, 34px); color: var(--gold); margin: 10px 0 8px;
     }
     .invite-line {
-      margin-top: 28px; font-family: "Playfair Display", serif; font-style: italic;
-      font-size: 17px; color: var(--ink); line-height: 1.45; max-width: 16em;
+      margin-top: 16px; font-family: "Playfair Display", serif; font-style: italic;
+      font-size: clamp(15px, 4.2vw, 17px); color: var(--ink); line-height: 1.4; max-width: 16em;
     }
     .scroll-cue {
-      margin-top: auto; padding-top: 28px;
+      margin-top: 18px;
       font-size: 10px; letter-spacing: .3em; color: var(--muted); text-transform: uppercase;
     }
     .scroll-cue i {
@@ -265,26 +294,32 @@
       50% { transform: rotate(45deg) translate(3px, 3px); }
     }
 
-    section { padding: 40px 22px 16px; position: relative; z-index: 1; }
+    section { padding: 36px 22px 8px; position: relative; z-index: 1; }
     .sec-kicker {
       text-align: center; font-size: 10px; letter-spacing: .34em;
       text-transform: uppercase; color: var(--gold); font-weight: 500;
     }
     .sec-title {
       text-align: center; font-family: "Playfair Display", serif;
-      font-size: 34px; color: var(--wine); font-weight: 500; margin: 6px 0 22px;
+      font-size: clamp(28px, 8vw, 34px); color: var(--wine); font-weight: 500; margin: 6px 0 18px;
     }
-    .reveal { opacity: 0; transform: translateY(14px); transition: opacity .7s ease, transform .7s ease; }
-    .reveal.in { opacity: 1; transform: none; }
+    .reveal {
+      opacity: 0; filter: blur(7px); transform: translateY(12px);
+      transition: opacity .7s ease, transform .7s ease, filter .7s ease;
+    }
+    .reveal.in { opacity: 1; filter: blur(0); transform: none; }
 
-    /* Scroll / tassel */
     .tassel-stage { height: 430px; position: relative; user-select: none; touch-action: none; }
+    .watermark {
+      position: absolute; inset: 40px 0 auto; text-align: center;
+      font-family: "Playfair Display", serif; font-size: 42px; color: rgba(110,31,47,.06);
+      pointer-events: none; white-space: nowrap;
+    }
     .gold-rod {
       position: absolute; left: 8%; right: 8%; top: 8px; height: 18px;
       background: linear-gradient(180deg, #f0e0b4, #c9a56a 45%, #a8884a);
-      border-radius: 10px;
+      border-radius: 10px; z-index: 4;
       box-shadow: 0 6px 12px rgba(160,110,40,.25), inset 0 1px 0 rgba(255,255,255,.5);
-      z-index: 4;
     }
     .gold-rod:before, .gold-rod:after {
       content: ""; position: absolute; top: -6px; width: 22px; height: 30px;
@@ -297,35 +332,36 @@
       position: absolute; left: 12%; right: 12%; top: 18px;
       height: 0; overflow: hidden;
       background: linear-gradient(180deg, #fffaf2, #f7efe3);
-      border-left: 1px solid var(--gold);
-      border-right: 1px solid var(--gold);
+      border-left: 1.5px solid var(--gold);
+      border-right: 1.5px solid var(--gold);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       text-align: center; padding: 0 16px;
     }
-    .scroll-sheet.open {
-      border-bottom: 1px solid rgba(201,165,106,.4);
+    .scroll-sheet.open { border-bottom: 1px solid rgba(201,165,106,.45); }
+    .sc-rose {
+      position: absolute; width: 72px; height: 72px;
+      background: url("photos/roses.jpg") center / cover no-repeat;
+      mix-blend-mode: multiply; opacity: .85; pointer-events: none;
+      -webkit-mask-image: radial-gradient(circle, #000 40%, transparent 75%);
+      mask-image: radial-gradient(circle, #000 40%, transparent 75%);
     }
+    .sc-rose.a { top: 8px; left: -6px; }
+    .sc-rose.b { bottom: 8px; right: -8px; transform: scaleX(-1); }
+    .scroll-sheet .mini { width: 42px; height: 42px; margin-bottom: 6px; border-radius: 50%; overflow: hidden; border: 1px solid var(--gold); }
+    .scroll-sheet .mini img { width: 100%; height: 100%; object-fit: cover; }
     .scroll-sheet .dow { font-size: 11px; letter-spacing: .38em; color: var(--gold); }
     .scroll-sheet .big-date {
-      font-family: "Playfair Display", serif; font-size: 64px; color: var(--wine);
-      line-height: .9; margin: 8px 0 0;
+      font-family: "Playfair Display", serif; font-size: 64px; color: var(--wine); line-height: .9; margin: 6px 0 0;
     }
-    .scroll-sheet .month {
-      font-family: "Playfair Display", serif; font-size: 22px; color: var(--wine);
-    }
+    .scroll-sheet .month { font-family: "Playfair Display", serif; font-size: 22px; color: var(--wine); }
     .scroll-sheet .year { letter-spacing: .4em; font-size: 11px; color: var(--muted); margin: 6px 0 10px; }
     .scroll-sheet .when { font-size: 11px; color: var(--muted); }
     .bottom-rod {
-      position: absolute; left: 10%; right: 10%; height: 16px;
+      position: absolute; left: 10%; right: 10%; height: 16px; top: 18px; z-index: 5;
       background: linear-gradient(180deg, #f0e0b4, #c9a56a 50%, #a8884a);
-      border-radius: 9px; z-index: 5;
-      box-shadow: 0 8px 14px rgba(120,70,20,.2);
-      top: 18px;
+      border-radius: 9px; box-shadow: 0 8px 14px rgba(120,70,20,.2);
     }
-    .tassel {
-      position: absolute; left: 50%; width: 14px; margin-left: -7px; z-index: 6;
-      top: 34px;
-    }
+    .tassel { position: absolute; left: 50%; width: 14px; margin-left: -7px; z-index: 6; top: 34px; }
     .tassel .cord { width: 2px; height: 38px; margin: 0 auto; background: linear-gradient(#c9a56a, #6e1f2f); }
     .tassel .head {
       width: 16px; height: 16px; margin: -2px auto 0;
@@ -336,7 +372,6 @@
       width: 22px; height: 34px; margin: -2px auto 0;
       background: repeating-linear-gradient(90deg, #6e1f2f 0 2px, transparent 2px 4px);
       clip-path: polygon(10% 0, 90% 0, 100% 100%, 0 100%);
-      opacity: .95;
     }
     .finger {
       position: absolute; left: calc(50% + 16px); top: 70px; z-index: 7;
@@ -344,17 +379,15 @@
       filter: drop-shadow(0 4px 6px rgba(0,0,0,.15));
     }
     .finger.hide { display: none; }
-    @keyframes poke {
-      0%,100% { transform: translateY(0); }
-      50% { transform: translateY(12px); }
-    }
+    @keyframes poke { 50% { transform: translateY(12px); } }
     .drag-hint { text-align: center; font-size: 11px; color: var(--muted); margin-top: 8px; }
     .countdown {
-      display: flex; justify-content: center; gap: 14px;
-      margin: 18px 0 16px; color: var(--wine);
+      display: flex; justify-content: center; align-items: baseline; gap: 8px;
+      margin: 16px 0 14px; color: var(--wine); flex-wrap: wrap;
+      font-size: 10px; letter-spacing: .16em;
     }
-    .countdown b { font-family: "Playfair Display", serif; font-size: 22px; display: block; }
-    .countdown span { font-size: 9px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+    .countdown b { font-family: "Playfair Display", serif; font-size: 20px; letter-spacing: 0; margin-right: 4px; }
+    .countdown em { font-style: normal; color: rgba(110,31,47,.35); padding: 0 2px; }
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
       min-height: 46px; padding: 0 22px; border-radius: 999px;
@@ -362,41 +395,41 @@
       text-decoration: none;
     }
     .btn-wine { background: var(--wine); color: #fff; border: none; }
-    .btn-outline {
-      background: transparent; color: var(--wine);
-      border: 1.5px solid var(--wine);
-    }
+    .btn-outline { background: transparent; color: var(--wine); border: 1.5px solid var(--wine); }
     .center { text-align: center; }
 
-    /* Festivities carousel */
-    .carousel {
-      height: 430px; position: relative; overflow: hidden;
-      touch-action: pan-y;
+    .carousel, .photo-stage {
+      height: 430px; position: relative; overflow: hidden; touch-action: pan-y;
     }
-    .fcard {
+    .photo-stage { height: 440px; }
+    .fcard, .pcard {
       position: absolute; left: 50%; top: 12px;
       width: min(300px, 78%);
-      height: 390px; margin-left: 0;
       border-radius: 28px; overflow: hidden;
       background: #fff; box-shadow: 0 18px 40px rgba(80,30,40,.16);
-      display: flex; flex-direction: column;
       transition: transform .45s cubic-bezier(.22,.61,.36,1), opacity .45s ease;
     }
+    .fcard { height: 390px; top: 12px; display: flex; flex-direction: column; }
     .fcard .scene {
-      height: 46%; background-size: cover; background-position: center;
+      height: 46%; background-size: cover; background-position: center; position: relative;
+    }
+    .fcard.is-side .scene:after {
+      content: ""; position: absolute; inset: 0; background: rgba(250,246,241,.42);
     }
     .fcard .body { padding: 18px 18px 16px; text-align: center; flex: 1; display: flex; flex-direction: column; }
     .icon-bubble {
       width: 54px; height: 54px; margin: -44px auto 8px;
-      background: rgba(255,255,255,.92); border-radius: 50%;
+      background: rgba(255,255,255,.94); border-radius: 50%;
       display: grid; place-items: center;
       box-shadow: 0 8px 18px rgba(80,30,40,.12);
       font-size: 22px;
+      animation: iconBob 2.6s ease-in-out infinite;
     }
+    @keyframes iconBob { 50% { transform: translateY(-5px) scale(1.06); } }
     .fcard .when { font-size: 10px; letter-spacing: .12em; color: var(--muted); text-transform: uppercase; }
     .fcard h3 {
       font-family: "Playfair Display", serif; font-size: 28px; color: var(--wine);
-      font-weight: 500; margin: 6px 0 6px;
+      font-weight: 500; margin: 6px 0;
     }
     .fcard .place { font-size: 12px; color: var(--muted); flex: 1; }
     .dress {
@@ -409,35 +442,37 @@
     .dots i { width: 6px; height: 6px; border-radius: 50%; background: #d8c4bc; display: block; }
     .dots i.on { background: var(--wine); width: 16px; border-radius: 4px; }
 
-    /* Photos */
-    .pcard {
-      position: absolute; left: 50%; top: 0;
-      width: min(300px, 78%);
-      border-radius: 22px; overflow: hidden;
-      height: 420px;
-      box-shadow: 0 16px 36px rgba(80,30,40,.18);
-      transition: transform .45s cubic-bezier(.22,.61,.36,1), opacity .45s ease;
-    }
+    .pcard { top: 0; height: 420px; border-radius: 22px; }
     .pcard img { width: 100%; height: 100%; object-fit: cover; }
+    .pcard.is-side img { opacity: .72; }
     .pcard figcaption {
       position: absolute; left: 0; right: 0; bottom: 0;
       padding: 28px 16px 16px;
       background: linear-gradient(transparent, rgba(40,10,16,.72));
       color: #fff; font-family: "Playfair Display", serif; font-style: italic; font-size: 15px;
     }
-    .photo-stage { height: 440px; position: relative; overflow: hidden; touch-action: pan-y; }
 
-    /* Reception */
     .reception {
-      margin: 10px 8px 24px; border-radius: 28px; overflow: hidden;
+      margin: 8px 4px 20px; border-radius: 28px; overflow: hidden;
       background: linear-gradient(165deg, #8a2a3c, #5a1622 55%, #4a121c);
-      color: var(--gold-light); text-align: center; padding: 36px 22px 32px;
+      color: var(--gold-light); text-align: center; padding: 40px 22px 34px;
       position: relative; box-shadow: 0 20px 40px rgba(80,20,30,.25);
     }
+    .bloom {
+      position: absolute; width: 150px; height: 150px; pointer-events: none;
+      background: url("photos/roses.jpg") center / cover no-repeat;
+      mix-blend-mode: screen; opacity: .55;
+      -webkit-mask-image: radial-gradient(circle, #000 30%, transparent 70%);
+      mask-image: radial-gradient(circle, #000 30%, transparent 70%);
+      animation: bloomIn 1.4s ease both, sway 6s ease-in-out infinite;
+    }
+    .bloom.a { top: -40px; left: -40px; }
+    .bloom.b { bottom: -46px; right: -42px; transform: scaleX(-1); animation-delay: .2s, 0s; }
+    @keyframes bloomIn { from { scale: .4; opacity: 0; } to { scale: 1; opacity: .55; } }
     .reception .kicker { color: var(--gold-light); opacity: .85; }
     .reception h2 {
       font-family: "Playfair Display", serif; font-size: 40px; font-weight: 500;
-      color: var(--gold-light); margin: 8px 0 16px;
+      color: var(--gold-light); margin: 8px 0 14px;
     }
     .reception .meta { font-size: 15px; line-height: 1.7; color: #f3e6d8; }
     .chip {
@@ -445,39 +480,62 @@
       border: 1px solid rgba(232,213,168,.45); border-radius: 999px;
       padding: 8px 14px; font-size: 10px; letter-spacing: .14em; text-transform: uppercase;
     }
-    .spark { position: absolute; color: var(--gold-light); opacity: .7; animation: tw 2.4s ease-in-out infinite; }
+    .spark { position: absolute; color: var(--gold-light); opacity: .75; animation: tw 2.4s ease-in-out infinite; }
     @keyframes tw { 50% { opacity: .2; transform: scale(.8); } }
 
-    /* Map */
     .map-card {
-      display: block;
-      background: #efe4d6; border-radius: 24px; height: 200px; position: relative; overflow: hidden;
-      margin: 8px 0 18px;
-      border: 1px solid rgba(201,165,106,.25);
+      display: block; text-decoration: none; color: inherit;
+      background: #efe6d8; border-radius: 24px; height: 210px; position: relative; overflow: hidden;
+      margin: 8px 0 18px; border: 1px solid rgba(201,165,106,.22);
+    }
+    .map-card .hills {
+      position: absolute; left: 14px; top: 16px; font-size: 9px; letter-spacing: .18em;
+      text-transform: uppercase; color: #b3a090;
     }
     .lake {
-      position: absolute; left: 22%; top: 38%; width: 48%; height: 42%;
-      background: #d7ece8; border-radius: 50%;
+      position: absolute; left: 24%; top: 36%; width: 46%; height: 40%;
+      background: #d5ebe6; border-radius: 50%;
+    }
+    .palace {
+      position: absolute; left: 44%; top: 50%; width: 18px; height: 12px;
+      background: #d4c09a; border-radius: 2px;
+    }
+    .map-card .lake-name {
+      position: absolute; left: 42%; top: 58%; font-size: 8px; letter-spacing: .16em;
+      text-transform: uppercase; color: #9aaea8;
     }
     .road {
-      position: absolute; left: -10%; top: 28%; width: 140%; height: 2px;
-      background: #cfc0b4; transform: rotate(-18deg);
+      position: absolute; left: -8%; top: 30%; width: 130%; height: 2px;
+      background: #d2c3b6; transform: rotate(-16deg);
     }
-    .road.b { top: 62%; transform: rotate(12deg); }
-    .route {
-      position: absolute; left: 18%; top: 44%; width: 62%; height: 40%;
-      border: 2px dashed var(--wine); border-left: none; border-top: none;
-      border-radius: 0 0 80px 0; animation: dash 8s linear infinite;
+    .road.b { top: 68%; transform: rotate(10deg); }
+    .map-card .road-name {
+      position: absolute; left: 28%; bottom: 28%; font-size: 8px; letter-spacing: .16em;
+      text-transform: uppercase; color: #b3a090;
     }
-    @keyframes dash { to { stroke-dashoffset: -40; } }
+    .route-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .route-svg path {
+      fill: none; stroke: var(--wine); stroke-width: 2.2; stroke-dasharray: 6 7;
+      stroke-linecap: round;
+      animation: dashMove 10s linear infinite;
+    }
+    @keyframes dashMove { to { stroke-dashoffset: -80; } }
     .pin {
-      position: absolute; right: 14%; top: 28%; font-size: 28px;
-      filter: drop-shadow(0 6px 6px rgba(110,31,47,.3));
+      position: absolute; right: 12%; top: 24%; width: 22px; height: 30px;
       animation: pinbob 1.6s ease-in-out infinite;
+      filter: drop-shadow(0 6px 6px rgba(110,31,47,.28));
+    }
+    .pin:before {
+      content: ""; display: block; width: 22px; height: 22px;
+      background: var(--wine); border-radius: 50% 50% 50% 0; transform: rotate(-45deg);
+    }
+    .pin:after {
+      content: ""; position: absolute; left: 7px; top: 7px; width: 8px; height: 8px;
+      background: #f3e4dc; border-radius: 50%;
     }
     @keyframes pinbob { 50% { transform: translateY(-6px); } }
     .map-label {
-      position: absolute; left: 16px; bottom: 16px;
+      position: absolute; left: 14px; bottom: 14px;
       background: #fff; border-radius: 14px; padding: 10px 14px;
       box-shadow: 0 8px 20px rgba(80,30,40,.12);
     }
@@ -491,25 +549,22 @@
     .btn-row { display: flex; flex-direction: column; gap: 10px; align-items: center; }
     .btn-row .btn { width: min(280px, 100%); }
 
-    /* Closing */
-    .closing { text-align: center; padding: 36px 24px 120px; }
-    .closing .medallion { margin: 0 auto 18px; }
+    .closing { text-align: center; padding: 28px 24px 120px; }
+    .closing .medallion { margin: 0 auto 16px; }
     .closing h2 {
-      font-family: "Playfair Display", serif; font-size: 30px; color: var(--wine);
-      font-weight: 500; line-height: 1.25; margin-bottom: 12px;
+      font-family: "Playfair Display", serif; font-size: 28px; color: var(--wine);
+      font-weight: 500; line-height: 1.3; margin: 8px 0 12px;
     }
-    .closing p { color: var(--muted); font-size: 13px; }
+    .closing p { color: var(--muted); font-size: 13px; line-height: 1.55; }
 
-    /* Music FAB */
     .music-btn {
       position: fixed; right: 16px; bottom: calc(18px + env(safe-area-inset-bottom));
       z-index: 80; width: 46px; height: 46px; border-radius: 50%;
-      border: none; background: rgba(255,255,255,.92);
+      border: none; background: rgba(255,255,255,.94);
       box-shadow: 0 8px 20px rgba(80,30,40,.18);
       color: var(--wine); display: grid; place-items: center;
     }
-    .music-btn[hidden] { display: none !important; }
-    .music-btn svg[hidden] { display: none !important; }
+    .music-btn[hidden], .music-btn svg[hidden] { display: none !important; }
     .toast {
       position: fixed; left: 50%; bottom: 80px; transform: translateX(-50%) translateY(10px);
       background: var(--wine); color: #fff; font-size: 12px; padding: 8px 14px;
@@ -517,26 +572,40 @@
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+    @media (max-height: 700px) {
+      .hero { padding-top: 12px; padding-bottom: 12px; }
+      .kicker, .invite-line { margin-bottom: 8px; margin-top: 10px; }
+      .amp { margin: 6px 0; }
+    }
     @media (min-width: 720px) {
-      body { background: #e6cfc6; }
       .shell {
-        box-shadow: 0 30px 80px rgba(80,20,30,.2);
-        margin-top: 24px; margin-bottom: 24px; border-radius: 28px;
+        box-shadow: 0 30px 80px rgba(80,20,30,.18);
+        margin: 24px auto; border-radius: 28px;
       }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation-duration: inherit !important; }
     }
   </style>
 </head>
 <body>
   <div class="frame" id="frame">
-    <div class="marigolds" id="marigolds"></div>
-    <div class="rose tl" data-p="0.04"></div>
-    <div class="rose tr" data-p="-0.05"></div>
-    <div class="rose bl" data-p="0.06"></div>
-    <div class="rose br" data-p="-0.04"></div>
+    <div class="marigolds" id="marigolds"><i></i></div>
+    <div class="rose tl" data-p="0.04"><i></i></div>
+    <div class="rose tr" data-p="-0.05"><i></i></div>
+    <div class="rose bl" data-p="0.06"><i></i></div>
+    <div class="rose br" data-p="-0.04"><i></i></div>
     <div class="petal-layer" id="petals"></div>
   </div>
 
   <div class="stage" id="stage">
+    <div class="bokeh back" aria-hidden="true">
+      <span style="left:6%;top:10%;width:90px;height:90px"></span>
+      <span style="left:72%;top:8%;width:120px;height:120px;animation-delay:-2s"></span>
+      <span style="left:12%;bottom:12%;width:80px;height:80px;animation-delay:-4s"></span>
+      <span style="right:8%;bottom:16%;width:110px;height:110px;animation-delay:-1s"></span>
+      <span style="left:40%;top:6%;width:54px;height:54px"></span>
+    </div>
     <div class="loader" id="loader">
       <div class="ring"></div>
       <p>Preparing the invitation</p>
@@ -560,6 +629,12 @@
         <div class="tap-dot"><span></span></div>
         <p>Tap the book to open</p>
       </div>
+    </div>
+    <div class="bokeh front" aria-hidden="true">
+      <span style="left:4%;top:58%;width:70px;height:70px;animation-delay:-3s"></span>
+      <span style="right:6%;top:62%;width:86px;height:86px;animation-delay:-5s"></span>
+      <span style="left:18%;top:18%;width:46px;height:46px"></span>
+      <span style="right:16%;top:14%;width:58px;height:58px;animation-delay:-1.5s"></span>
     </div>
   </div>
 
@@ -585,9 +660,12 @@
         <div class="sec-kicker reveal">Save the date</div>
         <h2 class="sec-title reveal">Pull to Reveal</h2>
         <div class="tassel-stage" id="tasselStage">
+          <div class="watermark">Save the Date</div>
           <div class="gold-rod"></div>
           <div class="scroll-sheet" id="scrollSheet">
-            <div class="medallion" style="width:48px;height:48px;margin-bottom:8px"><img src="photos/ganesh.jpg" alt="" /></div>
+            <i class="sc-rose a"></i>
+            <i class="sc-rose b"></i>
+            <div class="mini"><img src="photos/ganesh.jpg" alt="" /></div>
             <div class="dow">FRIDAY</div>
             <div class="big-date">12</div>
             <div class="month">February</div>
@@ -604,10 +682,10 @@
         </div>
         <p class="drag-hint" id="dragHint">Drag the tassel down</p>
         <div class="countdown" id="countdown" hidden>
-          <div><b id="d">0</b><span>days</span></div>
-          <div><b id="h">0</b><span>hrs</span></div>
-          <div><b id="m">0</b><span>min</span></div>
-          <div><b id="s">0</b><span>sec</span></div>
+          <span><b id="d">00</b>DAYS</span><em>·</em>
+          <span><b id="h">00</b>HRS</span><em>·</em>
+          <span><b id="m">00</b>MIN</span><em>·</em>
+          <span><b id="s">00</b>SEC</span>
         </div>
         <div class="center">
           <button class="btn btn-wine" id="calBtn" type="button">Add to calendar</button>
@@ -630,6 +708,8 @@
 
       <section>
         <div class="reception reveal" id="reception">
+          <div class="bloom a"></div>
+          <div class="bloom b"></div>
           <span class="spark" style="left:18px;top:22px">✦</span>
           <span class="spark" style="right:22px;top:40px;animation-delay:.6s">✦</span>
           <span class="spark" style="left:28px;bottom:30px;animation-delay:1.1s">✧</span>
@@ -649,11 +729,17 @@
         <div class="sec-kicker reveal">Location</div>
         <h2 class="sec-title reveal">How to Reach</h2>
         <a class="map-card" id="mapCard" href="https://www.google.com/maps/search/?api=1&query=Raj+Vilas+Palace+Amer+Road+Jaipur" target="_blank" rel="noopener">
+          <span class="hills">Amer Hills</span>
           <div class="road"></div>
           <div class="road b"></div>
           <div class="lake"></div>
-          <div class="route"></div>
-          <div class="pin">📍</div>
+          <div class="palace"></div>
+          <span class="lake-name">Jal Mahal</span>
+          <span class="road-name">Amer Road</span>
+          <svg class="route-svg" viewBox="0 0 300 210" preserveAspectRatio="none">
+            <path d="M40 150 C 90 148, 130 120, 170 110 S 230 90, 258 72" />
+          </svg>
+          <div class="pin"></div>
           <div class="map-label"><b>Raj Vilas Palace</b><span>Tap to open in Maps</span></div>
         </a>
         <h3 class="venue-name">Raj Vilas Palace</h3>
@@ -667,8 +753,8 @@
       <section class="closing">
         <div class="medallion"><img src="photos/ganesh.jpg" alt="" /></div>
         <div class="kicker">Kindly respond</div>
-        <h2>Will You Join Us?</h2>
-        <p>We can't wait to celebrate with you.<br><em class="serif">With love, the Sharma &amp; Mehta families</em></p>
+        <h2>We can't wait to celebrate with you</h2>
+        <p><em class="serif">With love, the Sharma &amp; Mehta families</em></p>
       </section>
     </div>
   </main>
@@ -681,10 +767,8 @@
   <audio id="song" src="song.mp3" loop preload="auto" playsinline></audio>
 
   <script>
-    /* To change the song later: replace song.mp3 in this folder. */
     const WEDDING_AT = new Date("2027-02-12T10:30:00+05:30");
     const ADDRESS = "Amer Road, near Jal Mahal, Jaipur 302002";
-    const MAPS = "https://www.google.com/maps/search/?api=1&query=Raj+Vilas+Palace+Amer+Road+Jaipur";
 
     const FUNCTIONS = [
       { title: "Mata Pujan", when: "Wed · 10 Feb · 10:00 AM", place: "Sharma Residence, Malviya Nagar", dress: "Traditional wear", color: "#e6d3b3", scene: "photos/scene-mata.jpg", icon: "🪔" },
@@ -718,18 +802,15 @@
       for (let i = 0; i < n; i++) {
         const p = document.createElement("i");
         const size = 8 + Math.random() * 10;
-        p.style.cssText = `
-          position:absolute;top:-20px;left:${Math.random()*100}%;
-          width:${size}px;height:${size * 0.7}px;border-radius:80% 0 80% 0;
-          background:${Math.random()>.4 ? "#e8b7c0" : "#f3d4a8"};
-          opacity:.85; transform:rotate(${Math.random()*60}deg);
-          animation: fall ${6+Math.random()*7}s linear ${Math.random()*4}s infinite;
-        `;
+        p.style.cssText = `position:absolute;top:-20px;left:${Math.random()*100}%;width:${size}px;height:${size*.7}px;border-radius:80% 0 80% 0;background:${Math.random()>.4?"#e8b7c0":"#f3d4a8"};opacity:.85;animation:fall ${6+Math.random()*7}s linear ${Math.random()*4}s infinite`;
         layer.appendChild(p);
       }
-      const s = document.createElement("style");
-      s.textContent = `@keyframes fall{to{transform:translateY(110vh) rotate(240deg);opacity:.1}}`;
-      document.head.appendChild(s);
+      if (!document.getElementById("fallkf")) {
+        const s = document.createElement("style");
+        s.id = "fallkf";
+        s.textContent = `@keyframes fall{to{transform:translateY(110vh) rotate(240deg);opacity:.15}}`;
+        document.head.appendChild(s);
+      }
     }
 
     function typeName(el, text) {
@@ -737,21 +818,19 @@
       [...text].forEach((ch, i) => {
         const s = document.createElement("span");
         s.textContent = ch;
-        s.style.animationDelay = (i * 70 + 200) + "ms";
+        s.style.animationDelay = (i * 70 + 180) + "ms";
         el.appendChild(s);
       });
     }
 
-    /* Carousels */
-    function makeCarousel(root, dotsRoot, items, render, heightFit) {
+    function makeCarousel(root, dotsRoot, items, render) {
       let idx = 0;
       root.innerHTML = "";
       dotsRoot.innerHTML = "";
-      const nodes = items.map((item, i) => {
-        const el = render(item, i);
+      const nodes = items.map((item) => {
+        const el = render(item);
         root.appendChild(el);
-        const d = document.createElement("i");
-        dotsRoot.appendChild(d);
+        dotsRoot.appendChild(document.createElement("i"));
         return el;
       });
       function paint() {
@@ -765,6 +844,7 @@
           el.style.pointerEvents = abs === 0 ? "auto" : "none";
           el.style.zIndex = String(10 - abs);
           el.style.transform = `translateX(calc(-50% + ${off * 78}%)) scale(${1 - abs * 0.14})`;
+          el.classList.toggle("is-side", abs !== 0);
         });
         [...dotsRoot.children].forEach((d, i) => d.classList.toggle("on", i === idx));
       }
@@ -787,46 +867,26 @@
         else if (e.clientX < r.left + r.width * 0.34) go(-1);
       });
       paint();
-      return { go };
     }
 
     function buildFestivals() {
-      makeCarousel(
-        document.getElementById("festivals"),
-        document.getElementById("festDots"),
-        FUNCTIONS,
-        (f) => {
-          const el = document.createElement("article");
-          el.className = "fcard";
-          el.innerHTML = `
-            <div class="scene" style="background-image:url('${f.scene}')"></div>
-            <div class="body">
-              <div class="icon-bubble">${f.icon}</div>
-              <div class="when">${f.when}</div>
-              <h3>${f.title}</h3>
-              <p class="place">${f.place}</p>
-              <div class="dress"><span class="swatch" style="background:${f.color}"></span> Dress code · ${f.dress}</div>
-            </div>`;
-          return el;
-        }
-      );
+      makeCarousel(document.getElementById("festivals"), document.getElementById("festDots"), FUNCTIONS, (f) => {
+        const el = document.createElement("article");
+        el.className = "fcard";
+        el.innerHTML = `<div class="scene" style="background-image:url('${f.scene}')"></div><div class="body"><div class="icon-bubble">${f.icon}</div><div class="when">${f.when}</div><h3>${f.title}</h3><p class="place">${f.place}</p><div class="dress"><span class="swatch" style="background:${f.color}"></span> Dress code · ${f.dress}</div></div>`;
+        return el;
+      });
     }
 
     function buildPhotos() {
-      makeCarousel(
-        document.getElementById("photos"),
-        document.getElementById("photoDots"),
-        PHOTOS,
-        (p) => {
-          const el = document.createElement("figure");
-          el.className = "pcard";
-          el.innerHTML = `<img src="${p.src}" alt="${p.cap}" /><figcaption>${p.cap}</figcaption>`;
-          return el;
-        }
-      );
+      makeCarousel(document.getElementById("photos"), document.getElementById("photoDots"), PHOTOS, (p) => {
+        const el = document.createElement("figure");
+        el.className = "pcard";
+        el.innerHTML = `<img src="${p.src}" alt="${p.cap}" /><figcaption>${p.cap}</figcaption>`;
+        return el;
+      });
     }
 
-    /* Tassel */
     function setupTassel() {
       const stage = document.getElementById("tasselStage");
       const sheet = document.getElementById("scrollSheet");
@@ -852,26 +912,11 @@
           burst();
         }
       }
-      function pointer(e) {
-        const y = e.touches ? e.touches[0].clientY : e.clientY;
-        return y;
-      }
-      function onDown(e) {
-        dragging = true;
-        startY = pointer(e);
-        startPull = pull;
-        stage.setPointerCapture?.(e.pointerId);
-      }
-      function onMove(e) {
-        if (!dragging) return;
-        e.preventDefault();
-        apply(startPull + (pointer(e) - startY));
-      }
-      function onUp() { dragging = false; if (pull > max * 0.55) apply(max); }
-      stage.addEventListener("pointerdown", onDown);
-      stage.addEventListener("pointermove", onMove);
-      stage.addEventListener("pointerup", onUp);
-      stage.addEventListener("pointercancel", onUp);
+      const pointer = (e) => (e.touches ? e.touches[0].clientY : e.clientY);
+      stage.addEventListener("pointerdown", e => { dragging = true; startY = pointer(e); startPull = pull; stage.setPointerCapture?.(e.pointerId); });
+      stage.addEventListener("pointermove", e => { if (!dragging) return; e.preventDefault(); apply(startPull + (pointer(e) - startY)); });
+      stage.addEventListener("pointerup", () => { dragging = false; if (pull > max * 0.55) apply(max); });
+      stage.addEventListener("pointercancel", () => { dragging = false; });
       stage.addEventListener("click", () => { if (!opened) apply(max); });
     }
 
@@ -880,13 +925,7 @@
       for (let i = 0; i < 28; i++) {
         const p = document.createElement("i");
         const gold = Math.random() > 0.45;
-        p.style.cssText = `
-          position:fixed;left:50%;top:52%;width:${6+Math.random()*10}px;height:${4+Math.random()*8}px;
-          background:${gold ? "#d4b26a" : "#e7a3b0"}; border-radius:${gold ? "1px" : "80% 0"};
-          z-index:55; pointer-events:none;
-          animation: pop ${.9+Math.random()}s ease-out forwards;
-          --dx:${(Math.random()*2-1)*160}px; --dy:${80+Math.random()*220}px;
-        `;
+        p.style.cssText = `position:fixed;left:50%;top:52%;width:${6+Math.random()*10}px;height:${4+Math.random()*8}px;background:${gold?"#d4b26a":"#e7a3b0"};border-radius:${gold?"1px":"80% 0"};z-index:55;pointer-events:none;animation:pop ${.9+Math.random()}s ease-out forwards;--dx:${(Math.random()*2-1)*160}px;--dy:${80+Math.random()*220}px`;
         layer.appendChild(p);
         setTimeout(() => p.remove(), 1600);
       }
@@ -899,8 +938,7 @@
     }
 
     function tick() {
-      const now = Date.now();
-      let diff = Math.max(0, WEDDING_AT - now);
+      let diff = Math.max(0, WEDDING_AT - Date.now());
       const d = Math.floor(diff / 86400000); diff -= d * 86400000;
       const h = Math.floor(diff / 3600000); diff -= h * 3600000;
       const m = Math.floor(diff / 60000); diff -= m * 60000;
@@ -913,8 +951,7 @@
 
     function fadeMusicIn() {
       song.play().catch(() => {});
-      const btn = document.getElementById("musicBtn");
-      btn.hidden = false;
+      document.getElementById("musicBtn").hidden = false;
       let v = 0;
       const id = setInterval(() => {
         v = Math.min(0.38, v + 0.02);
@@ -932,76 +969,58 @@
       else song.pause();
       syncMusicIcon();
     });
-
     document.getElementById("copyAddr").addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(ADDRESS);
-        showToast("Address copied");
-      } catch {
-        showToast("Copy from the page");
-      }
+      try { await navigator.clipboard.writeText(ADDRESS); showToast("Address copied"); }
+      catch { showToast("Copy from the page"); }
     });
-
     document.getElementById("calBtn").addEventListener("click", () => {
-      const ics = [
-        "BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Wedding Invite//EN","BEGIN:VEVENT",
-        "DTSTART;TZID=Asia/Kolkata:20270212T103000",
-        "DTEND;TZID=Asia/Kolkata:20270212T140000",
-        "SUMMARY:Aarav weds Ananya",
-        "LOCATION:Raj Vilas Palace, Amer Road, Jaipur",
-        "DESCRIPTION:Pheras at 10:30 am. Reception on 13 Feb, 8:00 pm.",
-        "END:VEVENT","END:VCALENDAR"
-      ].join("\r\n");
-      const blob = new Blob([ics], { type: "text/calendar" });
+      const ics = ["BEGIN:VCALENDAR","VERSION:2.0","BEGIN:VEVENT","DTSTART;TZID=Asia/Kolkata:20270212T103000","DTEND;TZID=Asia/Kolkata:20270212T140000","SUMMARY:Aarav weds Ananya","LOCATION:Raj Vilas Palace, Jaipur","END:VEVENT","END:VCALENDAR"].join("\r\n");
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
+      a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
       a.download = "aarav-weds-ananya.ics";
       a.click();
-      window.open(
-        "https://calendar.google.com/calendar/render?action=TEMPLATE&text=Aarav+weds+Ananya&dates=20270212T103000/20270212T140000&ctz=Asia/Kolkata&location=Raj+Vilas+Palace+Jaipur&details=Pheras+at+10:30+am",
-        "_blank"
-      );
+      window.open("https://calendar.google.com/calendar/render?action=TEMPLATE&text=Aarav+weds+Ananya&dates=20270212T103000/20270212T140000&ctz=Asia/Kolkata&location=Raj+Vilas+Palace+Jaipur", "_blank");
     });
 
-    /* Parallax */
     const roses = [...document.querySelectorAll(".rose")];
     const marigolds = document.getElementById("marigolds");
     window.addEventListener("scroll", () => {
       const y = window.scrollY;
-      roses.forEach(r => {
-        const p = parseFloat(r.dataset.p);
-        r.style.transform = (r.classList.contains("tr") ? "scaleX(-1) " : r.classList.contains("bl") ? "scaleY(-1) " : r.classList.contains("br") ? "scale(-1) " : "") + `translate3d(0, ${y * p}px, 0)`;
-      });
-      marigolds.style.transform = `rotate(${Math.sin(y / 180) * 3}deg)`;
+      roses.forEach(r => { r.style.transform = `translate3d(0, ${y * parseFloat(r.dataset.p)}px, 0)`; });
+      marigolds.style.transform = `rotate(${Math.sin(y / 160) * 4}deg)`;
     }, { passive: true });
 
     const io = new IntersectionObserver((entries) => {
       entries.forEach(e => { if (e.isIntersecting) e.target.classList.add("in"); });
     }, { threshold: 0.18 });
 
+    function pauseOffscreen() {
+      const pauseIo = new IntersectionObserver((ents) => {
+        ents.forEach(e => e.target.classList.toggle("off", !e.isIntersecting));
+      }, { threshold: 0.02 });
+      document.querySelectorAll(".hero-bg, .reception, .carousel, .photo-stage, .pin, .route-svg").forEach(n => pauseIo.observe(n));
+    }
+
     function openBook() {
       const book = document.getElementById("book");
       book.classList.add("opening");
       fadeMusicIn();
-      spawnPetals(18);
+      spawnPetals(20);
       setTimeout(() => {
         document.body.classList.add("is-open");
         document.getElementById("stage").classList.add("gone");
         typeName(document.getElementById("groomName"), "Aarav");
         typeName(document.getElementById("brideName"), "Ananya");
         document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+        pauseOffscreen();
         window.scrollTo(0, 0);
-      }, 1150);
+      }, 1200);
     }
 
     document.getElementById("book").addEventListener("click", openBook);
 
     function preload() {
-      const urls = [
-        "photos/ganesh.jpg","photos/roses.jpg","photos/marigolds.jpg","photos/photo1-bg.jpg",
-        ...PHOTOS.map(p => p.src),
-        ...FUNCTIONS.map(f => f.scene)
-      ];
+      const urls = ["photos/roses.jpg","photos/marigolds.jpg","photos/photo1-bg.jpg", ...PHOTOS.map(p => p.src), ...FUNCTIONS.map(f => f.scene)];
       return Promise.all([
         Promise.all(urls.map(u => new Promise(res => { const i = new Image(); i.onload = i.onerror = res; i.src = u; }))),
         new Promise(res => {
